@@ -180,6 +180,20 @@
                         </LinearLayout>
                     </FrameLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvPrayerTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Memuatkan waktu solat JAKIM..."
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="14sp"
+                    android:fontFamily="@font/outfit"
+                    android:fontVariationSettings="'wght' 400"
+                    android:letterSpacing="0.04"
+                    android:includeFontPadding="false"
+                    android:singleLine="true" />
             </LinearLayout>
 
             <LinearLayout
