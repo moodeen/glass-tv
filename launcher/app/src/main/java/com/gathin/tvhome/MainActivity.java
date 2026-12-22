@@ -305,6 +305,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!cfg.showNetworkPill) btnWifi.setVisibility(View.GONE);
         shamsiDate = findViewById(R.id.shamsiDate);
         tvPrayerTime = findViewById(R.id.tvPrayerTime);
+        tvPrayerTime.setOnClickListener(v -> showJakimZoneDialog());
         loadJakimPrayerTimes();
         shamsi = cfg.shamsiDate;
         if (shamsi) {
@@ -499,7 +500,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     private void loadJakimPrayerTimes() {
         if (tvPrayerTime == null) return;
-        final String zone = "SGR01"; // Kajang, Hulu Langat, Gombak, Petaling, Sepang
+        android.content.SharedPreferences prefs = getSharedPreferences("jakim_prefs", MODE_PRIVATE);
+        final String zone = prefs.getString("zone_code", "SGR01");
         final String apiUrl = "https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=today&zone=" + zone;
 
         wallDecoder.execute(() -> {
@@ -558,6 +560,53 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return raw24h.length() >= 5 ? raw24h.substring(0, 5) : raw24h;
         }
     }
+    private void showJakimZoneDialog() {
+    final String[] labels = {
+    "JHR02 — Johor Bahru, Kota Tinggi, Mersing, Kulai",
+    "KDH01 — Kota Setar, Kubang Pasu, Pokok Sena",
+    "KTN01 — Kota Bharu, Bachok, Pasir Puteh, Tumpat",
+    "MLK01 — Seluruh Negeri Melaka",
+    "NGS02 — Seremban, Port Dickson, Rembau, Nilai",
+    "PHG02 — Kuantan, Pekan, Rompin, Muadzam Shah",
+    "PNG01 — Seluruh Negeri Pulau Pinang",
+    "PRK01 — Tapah, Slim River, Tanjung Malim",
+    "PRK02 — Ipoh, Batu Gajah, Kampar, Tg. Rambutan",
+    "SBH07 — Kota Kinabalu, Ranau, Tuaran, Papar",
+    "SGR01 — Kajang, Hulu Langat, Gombak, Petaling, Sepang",
+    "SGR02 — Kuala Selangor, Sabak Bernam",
+    "SGR03 — Klang, Kuala Langat",
+    "SWK08 — Kuching, Bau, Lundu, Samarahan",
+    "TRG01 — Kuala Terengganu, Marang, Kuala Nerus",
+    "WLY01 — Kuala Lumpur, Putrajaya"
+    };
+    final String[] codes = {
+        "JHR02", "KDH01", "KTN01", "MLK01",
+        "NGS02", "PHG02", "PNG01", "PRK01",
+        "PRK02", "SBH07", "SGR01", "SGR02",
+        "SGR03", "SWK08", "TRG01", "WLY01"
+    };
+
+    android.content.SharedPreferences prefs = getSharedPreferences("jakim_prefs", MODE_PRIVATE);
+    String current = prefs.getString("zone_code", "SGR01");
+    int checked = 0;
+    for (int i = 0; i < codes.length; i++) {
+        if (codes[i].equals(current)) {
+            checked = i;
+            break;
+        }
+    }
+
+    new android.app.AlertDialog.Builder(this)
+        .setTitle("Pilih Zon Waktu Solat JAKIM")
+        .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+            prefs.edit().putString("zone_code", codes[which]).apply();
+            tvPrayerTime.setText("Memuatkan waktu solat (" + codes[which] + ")...");
+            loadJakimPrayerTimes();
+            dialog.dismiss();
+        })
+        .setNegativeButton("Tutup", null)
+        .show();
+}
 
     /**
      * A theme's full-screen picture behind everything. Decoded once, downsampled to the screen so a 4K
